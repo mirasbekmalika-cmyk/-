@@ -58,6 +58,7 @@ const GRAPHIC_GROUPS: [string, GraphicKind[]][] = [
 ];
 
 function SourceMarks({ ids, refs }: { ids: string[]; refs: SourceRef[] }) {
+  const { openOne } = React.useContext(SectionCtx);
   if (!ids?.length) return null;
   return (
     <span className="pp-source-marks">
@@ -67,7 +68,7 @@ function SourceMarks({ ids, refs }: { ids: string[]; refs: SourceRef[] }) {
         const ref = refs[index];
         return (
           <a key={id} href={`#ref-${id}`} className={`pp-source-mark pp-source-${ref.kind}`} title={`${ref.title} — ${ref.version}`}
-            onClick={e => { e.preventDefault(); document.getElementById(`ref-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
+            onClick={e => { e.preventDefault(); openOne('references'); requestAnimationFrame(() => document.getElementById(`ref-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })); }}>
             {index + 1}
           </a>
         );
@@ -93,6 +94,8 @@ function BlockCard({ block, refs, tone }: { block: Block; refs: SourceRef[]; ton
 }
 
 
+const SectionCtx = React.createContext<{ isOpen: (id: string) => boolean; toggle: (id: string) => void; openOne: (id: string) => void }>({ isOpen: () => true, toggle: () => {}, openOne: () => {} });
+
 function SectionHead({ tone, icon, title, label, children }: { tone: Tone; icon: string; title: string; label: string; children?: React.ReactNode }) {
   return (
     <div className={`pp-section-head pp-tone-${tone}`}>
@@ -102,6 +105,26 @@ function SectionHead({ tone, icon, title, label, children }: { tone: Tone; icon:
         <h2>{title}{children}</h2>
       </div>
     </div>
+  );
+}
+
+// Collapsible section: the heading row is a button; the body is hidden until opened.
+function Section({ id, tone, icon, label, title, marks, children }: { id: string; tone: Tone; icon: string; label: string; title: string; marks?: React.ReactNode; children: React.ReactNode }) {
+  const { isOpen, toggle } = React.useContext(SectionCtx);
+  const open = isOpen(id);
+  return (
+    <section id={id} className={`protocol-section pp-section pp-collapsible ${open ? 'is-open' : 'is-closed'}`}>
+      <button type="button" className={`pp-section-head pp-section-toggle pp-tone-${tone}`} aria-expanded={open} aria-controls={`${id}-body`} onClick={() => toggle(id)}>
+        <span className="pp-section-icon"><Icon name={icon} size={18} /></span>
+        <span className="pp-section-titles">
+          <span className="pp-section-label">{label}</span>
+          <span className="pp-section-title">{title}</span>
+        </span>
+        <span className="pp-section-chevron" aria-hidden="true"><Icon name="chevronDown" size={20} /></span>
+      </button>
+      {marks && open && <div className="pp-section-marks">Источники: {marks}</div>}
+      <div id={`${id}-body`} className="pp-section-body" hidden={!open}>{children}</div>
+    </section>
   );
 }
 
@@ -163,15 +186,34 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
   const [active, setActive] = React.useState<string>('kz');
   const [open, setOpen] = React.useState<GraphicKind | null>(null);
   const [kg, setKg] = React.useState<number | null>(null);
-  React.useEffect(() => { addRecent(p.id); setActive('kz'); setView('text'); setOpen(null); setKg(null); }, [p.id]);
+  // Sections start collapsed after the quick card; the reader opens what they need.
+  const [openSecs, setOpenSecs] = React.useState<Set<string>>(() => new Set());
+  React.useEffect(() => { addRecent(p.id); setActive('kz'); setView('text'); setOpen(null); setKg(null); setOpenSecs(new Set()); }, [p.id]);
 
-  const go = (id: string) => {
-    setActive(id);
-    document.getElementById(id)?.scrollIntoView({
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      block: 'start',
-    } as ScrollIntoViewOptions);
-  };
+  const sectionIds = TABS.map(([id]) => id);
+  const allOpen = sectionIds.every(id => openSecs.has(id));
+  const sectionApi = React.useMemo(() => ({
+    isOpen: (id: string) => openSecs.has(id),
+    toggle: (id: string) => setOpenSecs(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; }),
+    openOne: (id: string) => setOpenSecs(prev => prev.has(id) ? prev : new Set(prev).add(id)),
+  }), [openSecs]);
+  const setAll = (value: boolean) => setOpenSecs(value ? new Set(sectionIds) : new Set());
+
+  // Print always shows every section.
+  React.useEffect(() => {
+    let before: Set<string> | null = null;
+    const onBefore = () => { setOpenSecs(prev => { before = prev; return new Set(sectionIds); }); };
+    const onAfter = () => { if (before) setOpenSecs(before); before = null; };
+    window.addEventListener('beforeprint', onBefore);
+    window.addEventListener('afterprint', onAfter);
+    return () => { window.removeEventListener('beforeprint', onBefore); window.removeEventListener('afterprint', onAfter); };
+  }, [p.id]);
+
+  const scrollTo = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    block: 'start',
+  } as ScrollIntoViewOptions));
+  const go = (id: string) => { setActive(id); sectionApi.openOne(id); scrollTo(id); };
 
   const refs = p.references;
   const coverage = COVERAGE[p.kzBasis.coverage];
@@ -236,8 +278,8 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
           })}
         </div>
       ) : (
-        <DoseCtx.Provider value={{ doses: p.doses, kg }}>
-          <QuickCard p={p} onFull={() => go('kz')} />
+        <DoseCtx.Provider value={{ doses: p.doses, kg }}><SectionCtx.Provider value={sectionApi}>
+          <QuickCard p={p} onFull={() => { setAll(true); setActive('kz'); scrollTo('kz'); }} />
           <div className="protocol-scope"><Icon name="users" size={18} /><div><strong>Область применения</strong><p>{p.scope}</p></div></div>
           <div className="protocol-summary">{p.summary}</div>
 
@@ -245,8 +287,14 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             {TABS.map(([id, label, tone]) => <button key={id} className={`pp-tab-${tone} ${active === id ? 'active' : ''}`} onClick={() => go(id)}><span className="pp-tab-dot" />{label}</button>)}
           </nav>
 
-          <section id="kz" className="protocol-section pp-section">
-            <SectionHead tone="kz" icon="shield" label="Источник" title="Основа: протокол МЗ РК" />
+          <div className="pp-expand-bar">
+            <span className="muted small">Разделов открыто: {sectionIds.filter(id => openSecs.has(id)).length} из {sectionIds.length}</span>
+            <button type="button" className="button pp-expand-all" onClick={() => setAll(!allOpen)} aria-pressed={allOpen}>
+              <Icon name={allOpen ? 'collapseAll' : 'expandAll'} size={16} />{allOpen ? 'Свернуть все' : 'Развернуть все'}
+            </button>
+          </div>
+
+          <Section id="kz" tone="kz" icon="shield" label="Источник" title="Основа: протокол МЗ РК">
             <div className={`pp-kz-card ${coverage.className}`}>
               <div className="pp-kz-head"><Icon name={coverage.icon} size={20} /><strong>{coverage.label}</strong></div>
               <p>{p.kzBasis.statement}</p>
@@ -258,31 +306,27 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
                 })}
               </ul>
             </div>
-          </section>
+          </Section>
 
-          <section id="critical" className="protocol-section pp-section">
-            <SectionHead tone="critical" icon="alert" label="Сразу" title="Ключевое" />
+          <Section id="critical" tone="critical" icon="alert" label="Сразу" title="Ключевое">
             <BlockCard block={{ ...p.redFlags, critical: true }} refs={refs} />
             <BlockCard block={p.firstActions} refs={refs} tone="action" />
             {p.checklist && <Checklist items={p.checklist.items} />}
             {link('algorithm')}
-          </section>
+          </Section>
 
-          <section id="diagnostics" className="protocol-section pp-section">
-            <SectionHead tone="diag" icon="stethoscope" label="Оценка" title="Оценка и диагностика" />
+          <Section id="diagnostics" tone="diag" icon="stethoscope" label="Оценка" title="Оценка и диагностика">
             {p.assessment.map((b, i) => <BlockCard key={i} block={b} refs={refs} tone="diag" />)}
             <BlockCard block={p.investigations} refs={refs} tone="diag" />
             {p.calculator && <Calculator kind={p.calculator} />}
-          </section>
+          </Section>
 
-          <section id="treatment" className="protocol-section pp-section">
-            <SectionHead tone="treat" icon="syringe" label="Действия" title="Лечение" />
+          <Section id="treatment" tone="treat" icon="syringe" label="Действия" title="Лечение">
             {p.treatment.map((b, i) => <BlockCard key={i} block={b} refs={refs} tone="treat" />)}
             {link('doses')}
-          </section>
+          </Section>
 
-          <section id="differences" className="protocol-section pp-section">
-            <SectionHead tone="diff" icon="scale" label="Сравнение" title="Протокол РК и международные рекомендации" />
+          <Section id="differences" tone="diff" icon="scale" label="Сравнение" title="Протокол РК и международные рекомендации">
             <p className="muted">Пока рецензент не примет решение, в строке «Как поступать» указан безопасный вариант.</p>
             <div className="pp-diff-list">
               {p.differences.map((d, i) => (
@@ -297,20 +341,18 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
               ))}
             </div>
             {link('differences')}
-          </section>
+          </Section>
 
-          <section id="routing" className="protocol-section pp-section">
-            <SectionHead tone="route" icon="arrow" label="Куда дальше" title="Маршрутизация"><SourceMarks ids={p.routing.sourceIds} refs={refs} /></SectionHead>
+          <Section id="routing" tone="route" icon="arrow" label="Куда дальше" title="Маршрутизация" marks={<><SourceMarks ids={p.routing.sourceIds} refs={refs} /></>}>
             <div className="pp-routing">
               <div className="pp-routing-admit"><h3><Icon name="cross" size={16} /> Госпитализация</h3><ul>{p.routing.admit.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
               <div className="pp-routing-icu"><h3><Icon name="alert" size={16} /> ОРИТ / вызов реаниматолога</h3><ul>{p.routing.icu.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
               <div className="pp-routing-home"><h3><Icon name="check" size={16} /> Выписка / амбулаторно</h3><ul>{p.routing.discharge.map((x, i) => <li key={i}>{x}</li>)}</ul></div>
             </div>
             {p.pitfalls.length > 0 && <div className="pp-block pp-tone-pitfall"><h3><Icon name="x" size={16} /> Частые ошибки</h3><ul>{p.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
-          </section>
+          </Section>
 
-          <section id="tools" className="protocol-section pp-section">
-            <SectionHead tone="dose" icon="calculator" label="На смене" title="Инструменты" />
+          <Section id="tools" tone="dose" icon="calculator" label="На смене" title="Инструменты">
             {p.parentInfo && (<>
               <h3 className="pp-subhead">Памятка для родителей</h3>
               <ParentHandout info={p.parentInfo} protocolTitle={p.title} />
@@ -318,10 +360,9 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             {p.clinicalCase && <ClinicalCase c={p.clinicalCase} />}
             <Notes id={p.id} />
             <Changelog items={p.changelog} />
-          </section>
+          </Section>
 
-          <section id="references" className="protocol-section pp-section">
-            <SectionHead tone="refs" icon="book" label="Доказательная база" title="Источники и рецензирование" />
+          <Section id="references" tone="refs" icon="book" label="Доказательная база" title="Источники и рецензирование">
             <ol className="pp-refs">
               {refs.map(r => (
                 <li key={r.id} id={`ref-${r.id}`}>
@@ -340,13 +381,13 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
                 ['Статус утверждения', 'Не утверждено'],
               ].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
-          </section>
+          </Section>
 
           <div className="protocol-end">
             <Link to={`/system/${p.systemId}?age=pediatric`} className="button"><Icon name="back" size={16} /> К разделу</Link>
             <button className="text-link" onClick={() => setView('graphics')}>Вся графика статьи <Icon name="image" size={16} /></button>
           </div>
-        </DoseCtx.Provider>
+        </SectionCtx.Provider></DoseCtx.Provider>
       )}
 
       {openGraphic && (
