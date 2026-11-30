@@ -33,6 +33,40 @@ export interface KzBasis {
   sourceIds: string[];
 }
 
+/**
+ * Weight-based arithmetic for one dose row. Only rows whose source dose is per kg get this.
+ * The result is plain arithmetic on the source dose; it never adds a dose the source did not give.
+ */
+export interface DoseCalc {
+  /** what is calculated, e.g. "1-я доза" or "в/в" */
+  label?: string;
+  /** dose per kg, lower bound */
+  lo: number;
+  /** dose per kg, upper bound (range) */
+  hi?: number;
+  /** unit of the result, e.g. "мг", "мкг/мин", "мл", "Дж" */
+  unit: string;
+  /** cap on the result (same unit) taken from the source */
+  max?: number;
+  /** floor on the result (same unit) taken from the source */
+  min?: number;
+}
+
+/** Fixed doses by weight band, e.g. ondansetron 8–15 kg → 2 mg. */
+export interface DoseBand {
+  fromKg: number;
+  toKg?: number;
+  dose: string;
+}
+
+export type CareSetting = 'smp' | 'ed' | 'ward' | 'icu';
+
+export interface ChecklistItem {
+  text: string;
+  /** optional repeat timer, e.g. pulse check every 120 s */
+  timer?: { seconds: number; label: string };
+}
+
 export interface DoseRow {
   drug: string;
   indication: string;
@@ -42,6 +76,8 @@ export interface DoseRow {
   basis: 'kz' | 'kz-differs' | 'intl';
   sourceIds: string[];
   note?: string;
+  calc?: DoseCalc[];
+  bands?: DoseBand[];
 }
 
 export interface Difference {
@@ -98,6 +134,20 @@ export interface PediatricProtocol {
   };
   pitfalls: string[];
   flow: FlowNode[];
+  /** 5–7 lines that fit one screen: the "Коротко" card */
+  bottomLine: string[];
+  /** where the protocol applies: СМП, приёмное, отделение, ОРИТ */
+  settings: CareSetting[];
+  /** acute checklist with optional repeat timers */
+  checklist?: { items: ChecklistItem[]; sourceIds: string[] };
+  /** built-in calculator */
+  calculator?: 'cds' | 'pas';
+  /** printable handout for parents */
+  parentInfo?: { title: string; intro: string; doAtHome: string[]; returnNow: string[]; sourceIds: string[] };
+  /** short clinical case */
+  clinicalCase?: { scenario: string; question: string; answer: string };
+  /** what changed, newest first */
+  changelog: { date: string; text: string }[];
   references: SourceRef[];
   version: string;
   updatedAt: string;
