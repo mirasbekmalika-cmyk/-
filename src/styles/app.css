@@ -8240,3 +8240,26 @@ h2[id^=manual-] {
 .pp-thumb-caption .pp-graphic-label { align-self: flex-start; }
 .pp-thumb-title { color: var(--strong); font-weight: 600; line-height: 1.35; }
 .pp-thumb-open { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 600; color: var(--t, var(--blue)); }
+
+/* UpToDate-style graphics (0.8.4): text tabs, grouped gallery, portrait cards with titles as links */
+.pp-view-tabs { display: flex; gap: 28px; margin: 6px 0 22px; border-bottom: 1px solid var(--line); }
+.pp-view-tabs button { padding: 10px 2px 12px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text); font: inherit; font-size: 1rem; cursor: pointer; }
+.pp-view-tabs button.active { color: var(--strong); font-weight: 700; border-bottom-color: #5c9e31; }
+.pp-view-tabs button:hover { color: var(--strong); }
+.pp-graphics-view .pp-gallery-group { margin: 0 0 34px; }
+.pp-gallery-heading { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; font-size: 1.05rem; font-weight: 400; letter-spacing: .06em; color: var(--muted); }
+.pp-gallery-heading:after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pp-graphics-view .pp-gallery { display: flex; flex-wrap: wrap; gap: 28px; grid-template-columns: none; margin: 0; }
+.pp-graphics-view .pp-thumb { width: 230px; min-height: 300px; padding: 12px 12px 16px; border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 0; background: var(--panel); box-shadow: none; cursor: pointer; transform: none; }
+.pp-graphics-view .pp-thumb:hover, .pp-graphics-view .pp-thumb:focus-visible { transform: none; border-color: var(--blue); box-shadow: 0 2px 10px #0000001f; }
+.pp-graphics-view .pp-thumb-preview { height: 210px; background: var(--panel); border: 0; }
+.pp-graphics-view .pp-thumb-preview:after { display: none; }
+.pp-graphics-view .pp-thumb-inner { width: 333%; transform: scale(.3); padding: 0; }
+.pp-graphics-view .pp-thumb-title { margin-top: 12px; color: var(--blue); font-weight: 400; font-size: .9rem; line-height: 1.4; }
+.pp-graphics-view .pp-thumb:hover .pp-thumb-title { text-decoration: underline; }
+@media (max-width: 600px) {
+  .pp-graphics-view .pp-gallery { gap: 14px; }
+  .pp-graphics-view .pp-thumb { width: calc(50% - 7px); min-height: 0; }
+  .pp-graphics-view .pp-thumb-preview { height: 150px; }
+  .pp-graphics-view .pp-thumb-inner { transform: scale(.2); width: 500%; }
+}
