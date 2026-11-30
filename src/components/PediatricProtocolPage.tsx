@@ -198,15 +198,19 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
 
       {view === 'graphics' ? (
         <div className="pp-graphics-view">
-          <ol className="pp-graphics-index">
-            {graphics.map(x => <li key={x.kind}><a href={`#graphic-${x.kind}`} onClick={e => { e.preventDefault(); document.getElementById(`graphic-${x.kind}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><strong>{x.label}.</strong> {x.title}</a></li>)}
-          </ol>
-          {graphics.map(x => (
-            <section key={x.kind} id={`graphic-${x.kind}`} className={`pp-graphic pp-tone-${x.tone}`}>
-              <h2><span className="pp-graphic-label">{x.label}</span>{x.title}</h2>
-              {x.render()}
-            </section>
-          ))}
+          <p className="muted pp-graphics-hint">Все графики статьи. Нажмите на карточку, чтобы открыть её целиком.</p>
+          <div className="pp-gallery">
+            {graphics.map(x => (
+              <button key={x.kind} type="button" className={`pp-thumb pp-tone-${x.tone}`} onClick={() => setOpen(x.kind)} aria-label={`Открыть: ${x.label}. ${x.title}`}>
+                <span className="pp-thumb-preview" aria-hidden="true"><span className="pp-thumb-inner">{x.render()}</span></span>
+                <span className="pp-thumb-caption">
+                  <span className="pp-graphic-label">{x.label}</span>
+                  <span className="pp-thumb-title">{x.title}</span>
+                  <span className="pp-thumb-open"><Icon name="maximize" size={14} /> Открыть</span>
+                </span>
+              </button>
+            ))}
+          </div>
           <button className="button" onClick={() => setView('text')}><Icon name="back" size={16} /> К тексту</button>
         </div>
       ) : (
