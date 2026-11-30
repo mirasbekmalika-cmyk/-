@@ -61,3 +61,22 @@ for another reason. New files should be written in proper TypeScript.
   (bundle went from 4.2 MB to 1.2 MB).
 - Every respiratory topic page shows a review-status banner: status, version, author,
   reviewer, review date, and a warning that doses aren't yet checked against MoH RK protocols.
+
+## Changes in 0.8.0
+
+- Source rule: the current Kazakhstan MoH clinical protocol (КП МЗ РК) is the base for every page.
+  International guidelines are supplements, and every disagreement is shown in a "РК и межд." section.
+- New typed protocol model in `src/protocols/` (`types.ts`, shared `sources.ts`). Each dose row names its
+  source and whether it comes from the KZ protocol, differs from it, or is international only.
+- 10 new pediatric protocol drafts, rendered by `src/components/PediatricProtocolPage.tsx`:
+  - Cardiovascular: SVT, bradycardia/AV block, acute heart failure and cardiogenic shock,
+    hypercyanotic spell, hypertensive crisis.
+  - Gastrointestinal: gastroenteritis with dehydration, intussusception, acute appendicitis,
+    upper GI bleeding, ingested foreign bodies (button batteries, magnets).
+- All 10 are "На рецензировании" with no reviewer assigned. Nothing is verified.
+
+### Adding a protocol
+
+1. Copy a file from `src/protocols/cardiovascular/` and fill every field.
+2. Add any new source to `src/protocols/sources.ts` (KZ sources under `KZ`, others under `INTL`).
+3. Register it in `src/protocols/index.ts`. It then appears in the catalog, search and favourites.
