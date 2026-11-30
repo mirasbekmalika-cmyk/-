@@ -8103,3 +8103,100 @@ h2[id^=manual-] {
   .table-scroll table.pp-table { min-width: 0; width: 100%; }
   .pp-table td { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Protocol section tones (0.8.1): each kind of section has its own colour */
+:root {
+  --tone-kz: #2877ae;       --tone-kz-bg: #edf5fb;       --tone-kz-line: #c9dff0;
+  --tone-action: #b5541b;   --tone-action-bg: #fdf3ea;   --tone-action-line: #f1d2b8;
+  --tone-diag: #0f7c86;     --tone-diag-bg: #eaf7f8;     --tone-diag-line: #bfe2e5;
+  --tone-treat: #2c7a4b;    --tone-treat-bg: #edf7f0;    --tone-treat-line: #c6e3cf;
+  --tone-dose: #6b4bb0;     --tone-dose-bg: #f3effb;     --tone-dose-line: #d9cdf1;
+  --tone-diff: #876621;     --tone-diff-bg: #faf6e9;     --tone-diff-line: #eadfb8;
+  --tone-route: #4a5a8c;    --tone-route-bg: #eff1f8;    --tone-route-line: #d0d6ea;
+  --tone-refs: #5d6b78;     --tone-refs-bg: #f2f4f6;     --tone-refs-line: #dbe1e6;
+  --tone-pitfall: #a13c36;  --tone-pitfall-bg: #fcf2f0;  --tone-pitfall-line: #e9c9c6;
+}
+:root[data-theme=dark] {
+  --tone-kz: #80bce9;       --tone-kz-bg: #1d3446;       --tone-kz-line: #2f4f68;
+  --tone-action: #f0a36d;   --tone-action-bg: #3a2b20;   --tone-action-line: #5e4130;
+  --tone-diag: #6fd0d8;     --tone-diag-bg: #17343a;     --tone-diag-line: #285358;
+  --tone-treat: #84d3a2;    --tone-treat-bg: #1b3426;    --tone-treat-line: #2d5139;
+  --tone-dose: #b9a3ee;     --tone-dose-bg: #2a2440;     --tone-dose-line: #433a63;
+  --tone-diff: #e3c985;     --tone-diff-bg: #363122;     --tone-diff-line: #574d33;
+  --tone-route: #a9b7e6;    --tone-route-bg: #232a40;    --tone-route-line: #39425f;
+  --tone-refs: #a3b1bd;     --tone-refs-bg: #1e2a35;     --tone-refs-line: #33424f;
+  --tone-pitfall: #f1aba5;  --tone-pitfall-bg: #3a282a;  --tone-pitfall-line: #684044;
+}
+.pp-tone-kz { --t: var(--tone-kz); --t-bg: var(--tone-kz-bg); --t-line: var(--tone-kz-line); }
+.pp-tone-critical { --t: var(--critical); --t-bg: var(--critical-bg); --t-line: var(--critical-line); }
+.pp-tone-action { --t: var(--tone-action); --t-bg: var(--tone-action-bg); --t-line: var(--tone-action-line); }
+.pp-tone-diag { --t: var(--tone-diag); --t-bg: var(--tone-diag-bg); --t-line: var(--tone-diag-line); }
+.pp-tone-treat { --t: var(--tone-treat); --t-bg: var(--tone-treat-bg); --t-line: var(--tone-treat-line); }
+.pp-tone-dose { --t: var(--tone-dose); --t-bg: var(--tone-dose-bg); --t-line: var(--tone-dose-line); }
+.pp-tone-diff { --t: var(--tone-diff); --t-bg: var(--tone-diff-bg); --t-line: var(--tone-diff-line); }
+.pp-tone-route { --t: var(--tone-route); --t-bg: var(--tone-route-bg); --t-line: var(--tone-route-line); }
+.pp-tone-refs { --t: var(--tone-refs); --t-bg: var(--tone-refs-bg); --t-line: var(--tone-refs-line); }
+.pp-tone-pitfall { --t: var(--tone-pitfall); --t-bg: var(--tone-pitfall-bg); --t-line: var(--tone-pitfall-line); }
+
+.pp-section { margin-top: 34px; }
+.pp-section-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--t); }
+.pp-section-head h2 { margin: 0; color: var(--strong); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.pp-section-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--t-bg); color: var(--t); border: 1px solid var(--t-line); flex: none; }
+.pp-section-label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t); }
+
+.pp-block[class*="pp-tone-"] { background: var(--t-bg); border-color: var(--t-line); border-left: 4px solid var(--t); }
+.pp-block[class*="pp-tone-"] h3 { color: var(--t); }
+.pp-block[class*="pp-tone-"] li::marker { color: var(--t); }
+
+/* differences: KZ vs international side by side in two tones */
+.pp-diff { border-left: 4px solid var(--tone-diff); }
+.pp-diff .pp-diff-kz { background: var(--tone-kz-bg); border-radius: 8px; padding: 8px 10px; }
+.pp-diff .pp-diff-kz dt { color: var(--tone-kz); }
+.pp-diff .pp-diff-intl { background: var(--tone-refs-bg); border-radius: 8px; padding: 8px 10px; }
+.pp-diff .pp-diff-practice { background: var(--tone-treat-bg); border: 0; border-radius: 8px; padding: 8px 10px; }
+.pp-diff .pp-diff-practice dt { color: var(--tone-treat); }
+
+/* routing columns in their own tones */
+.pp-routing .pp-routing-admit { background: var(--tone-route-bg); border-left: 4px solid var(--tone-route); }
+.pp-routing .pp-routing-icu { background: var(--critical-bg); border-left: 4px solid var(--critical); }
+.pp-routing .pp-routing-home { background: var(--tone-treat-bg); border-left: 4px solid var(--tone-treat); }
+.pp-routing .pp-routing-admit h3 { color: var(--tone-route); }
+.pp-routing .pp-routing-icu h3 { color: var(--critical); }
+.pp-routing .pp-routing-home h3 { color: var(--tone-treat); }
+
+/* coloured dots in the table of contents */
+.pp-tabs button { display: inline-flex; align-items: center; gap: 6px; }
+.pp-tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.pp-tab-kz .pp-tab-dot { background: var(--tone-kz); }
+.pp-tab-critical .pp-tab-dot { background: var(--critical); }
+.pp-tab-diag .pp-tab-dot { background: var(--tone-diag); }
+.pp-tab-treat .pp-tab-dot { background: var(--tone-treat); }
+.pp-tab-diff .pp-tab-dot { background: var(--tone-diff); }
+.pp-tab-route .pp-tab-dot { background: var(--tone-route); }
+.pp-tab-refs .pp-tab-dot { background: var(--tone-refs); }
+
+/* Text / Graphics switch (UpToDate style) */
+.pp-view-switch { display: inline-flex; gap: 4px; padding: 4px; margin: 4px 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.pp-view-switch button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; }
+.pp-view-switch button.active { background: var(--blue-soft); color: var(--blue); }
+.pp-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--blue); color: var(--panel); font-size: .72rem; }
+
+.pp-graphic-link { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0; padding: 12px 14px; text-align: left; border: 1px dashed var(--line); border-radius: 10px; background: var(--panel); color: var(--text); cursor: pointer; font: inherit; }
+.pp-graphic-link:hover { border-color: var(--blue); background: var(--blue-soft); }
+.pp-graphic-link-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); flex: none; }
+.pp-graphic-link-text { flex: 1; line-height: 1.35; color: var(--strong); }
+.pp-graphic-link-label { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); }
+.pp-graphic-link-open { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; color: var(--blue); font-weight: 600; white-space: nowrap; }
+
+.pp-graphics-index { margin: 0 0 18px; padding: 12px 16px 12px 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.pp-graphics-index li { margin: 4px 0; }
+.pp-graphic { margin: 0 0 28px; padding: 16px; border: 1px solid var(--t-line, var(--line)); border-top: 4px solid var(--t, var(--blue)); border-radius: 12px; background: var(--panel); scroll-margin-top: 90px; }
+.pp-graphic h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 1.1rem; color: var(--strong); }
+.pp-graphic-label { padding: 2px 8px; border-radius: 6px; background: var(--t-bg, var(--blue-soft)); color: var(--t, var(--blue)); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.pp-graphic-modal { border: 0; padding: 0; margin: 0; }
+.pp-diff-table td { min-width: 160px; }
+@media print {
+  .pp-view-switch, .pp-graphic-link { display: none; }
+}
+.pp-page, .pp-graphic, .pp-block, .pp-diff dd, .pp-routing li, .pp-table td { color: var(--text); }
+.pp-diff .pp-diff-practice dd, .pp-table td.pp-dose { color: var(--strong); }
