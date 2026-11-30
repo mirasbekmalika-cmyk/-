@@ -50,6 +50,11 @@ const TABS: [string, string, Tone][] = [
 
 type GraphicKind = 'algorithm' | 'doses' | 'differences';
 
+const GRAPHIC_GROUPS: [string, GraphicKind[]][] = [
+  ['Алгоритмы', ['algorithm']],
+  ['Таблицы', ['doses', 'differences']],
+];
+
 function SourceMarks({ ids, refs }: { ids: string[]; refs: SourceRef[] }) {
   if (!ids?.length) return null;
   return (
@@ -191,27 +196,30 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
 
       <ReviewStatusBanner status="in_review" version={p.version} review={{}} />
 
-      <div className="pp-view-switch" role="tablist" aria-label="Режим просмотра">
-        <button role="tab" aria-selected={view === 'text'} className={view === 'text' ? 'active' : ''} onClick={() => setView('text')}><Icon name="file" size={16} /> Текст</button>
-        <button role="tab" aria-selected={view === 'graphics'} className={view === 'graphics' ? 'active' : ''} onClick={() => setView('graphics')}><Icon name="image" size={16} /> Графика <span className="pp-count">{graphics.length}</span></button>
+      <div className="pp-view-tabs" role="tablist" aria-label="Режим просмотра">
+        <button role="tab" aria-selected={view === 'text'} className={view === 'text' ? 'active' : ''} onClick={() => setView('text')}>Текст</button>
+        <button role="tab" aria-selected={view === 'graphics'} className={view === 'graphics' ? 'active' : ''} onClick={() => setView('graphics')}>Графика ({graphics.length})</button>
       </div>
 
       {view === 'graphics' ? (
         <div className="pp-graphics-view">
-          <p className="muted pp-graphics-hint">Все графики статьи. Нажмите на карточку, чтобы открыть её целиком.</p>
-          <div className="pp-gallery">
-            {graphics.map(x => (
-              <button key={x.kind} type="button" className={`pp-thumb pp-tone-${x.tone}`} onClick={() => setOpen(x.kind)} aria-label={`Открыть: ${x.label}. ${x.title}`}>
-                <span className="pp-thumb-preview" aria-hidden="true"><span className="pp-thumb-inner">{x.render()}</span></span>
-                <span className="pp-thumb-caption">
-                  <span className="pp-graphic-label">{x.label}</span>
-                  <span className="pp-thumb-title">{x.title}</span>
-                  <span className="pp-thumb-open"><Icon name="maximize" size={14} /> Открыть</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <button className="button" onClick={() => setView('text')}><Icon name="back" size={16} /> К тексту</button>
+          {GRAPHIC_GROUPS.map(([group, kinds]) => {
+            const items = graphics.filter(x => kinds.includes(x.kind));
+            if (!items.length) return null;
+            return (
+              <section key={group} className="pp-gallery-group">
+                <h2 className="pp-gallery-heading"><span>{group}</span></h2>
+                <div className="pp-gallery">
+                  {items.map(x => (
+                    <button key={x.kind} type="button" className="pp-thumb" onClick={() => setOpen(x.kind)} aria-label={`Открыть: ${x.label}. ${x.title}`}>
+                      <span className="pp-thumb-preview" aria-hidden="true"><span className="pp-thumb-inner">{x.render()}</span></span>
+                      <span className="pp-thumb-title">{x.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       ) : (
         <>

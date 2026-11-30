@@ -386,7 +386,7 @@ const QR = {
   "acute-asthma": OR
 };
 
-const APP_VERSION = "0.8.3";
+const APP_VERSION = "0.8.4";
 
 const updatedAt = "11.11.2026";
 
