@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { createClient } from '@supabase/supabase-js';
+import { PEDIATRIC_TOPICS } from '../protocols';
 import { An, CONTENT_UPDATED_AT, fe, qt, respiratorySourceDocuments, ti } from '../data/respiratory-sources';
 import { xR } from './auth-callback';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './supabase-config';
@@ -385,7 +386,7 @@ const QR = {
   "acute-asthma": OR
 };
 
-const APP_VERSION = "0.7.0";
+const APP_VERSION = "0.8.0";
 
 const updatedAt = "11.11.2026";
 
@@ -398,7 +399,7 @@ const ql = [{
   id: "cardiovascular",
   title: "Сердце и сосуды",
   icon: "heart",
-  summary: "Сердечно-сосудистые неотложные состояния"
+  summary: "Неотложные состояния сердца и сосудов у детей: 5 проектов протоколов на основе КП МЗ РК"
 }, {
   id: "neurology",
   title: "Нервная система",
@@ -413,7 +414,7 @@ const ql = [{
   id: "gastrointestinal",
   title: "Желудочно-кишечный тракт",
   icon: "stomach",
-  summary: "Неотложные состояния органов пищеварения"
+  summary: "Неотложные состояния органов пищеварения у детей: 5 проектов протоколов на основе КП МЗ РК"
 }, {
   id: "renal",
   title: "Почки и мочевые пути",
@@ -541,7 +542,7 @@ const Gb = [...HR.map(s => ({
   ...s,
   ...(QR[s.id] || {}),
   keywords: [...s.keywords, ...(qR[s.id] || [])]
-}))];
+})), ...PEDIATRIC_TOPICS];
 
 const xt = [...Gb];
 

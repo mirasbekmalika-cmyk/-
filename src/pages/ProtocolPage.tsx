@@ -14,6 +14,7 @@ import { ManualViewer } from '../features/manuals/ManualViewer';
 import { ql, xt } from '../lib/supabase-and-topics';
 import { NotFoundPage } from './NotFoundPage';
 import { useApp } from '../state/app-state';
+import { PediatricProtocolPage } from '../components/PediatricProtocolPage';
 
 function ProtocolPage() {
   const {
@@ -47,6 +48,9 @@ function ProtocolPage() {
   }
   if (e.systemId === "respiratory") {
     return <P8Component p={e} />;
+  }
+  if (e.protocol) {
+    return <PediatricProtocolPage protocol={e.protocol} />;
   }
   const m = ql.find(b => b.id === e.systemId);
   const C = [{
