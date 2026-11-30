@@ -8367,3 +8367,27 @@ h2[id^=manual-] {
   html.print-handout .pp-handout-sheet { position: absolute; left: 0; top: 0; width: 100%; border: 0; font-size: 13pt; }
 }
 .pp-quick ol, .pp-handout-sheet ul, .pp-case ul { list-style: decimal; } .pp-handout-sheet ul { list-style: disc; padding-left: 22px; }
+
+/* 0.9.1 — collapsible protocol sections */
+.pp-expand-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 4px; flex-wrap: wrap; }
+.pp-expand-all { gap: 6px; }
+.pp-collapsible { margin-top: 10px; border: 1px solid var(--t-line, var(--line)); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.pp-collapsible.is-open { margin-top: 16px; }
+.pp-section-toggle { width: 100%; margin: 0; padding: 12px 14px; border: 0; border-bottom: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-left: 4px solid var(--t); }
+.pp-section-toggle:hover { background: var(--t-bg); }
+.pp-section-toggle:focus-visible { outline: 2px solid var(--t); outline-offset: -2px; }
+.pp-collapsible.is-open .pp-section-toggle { background: var(--t-bg); border-bottom: 1px solid var(--t-line); }
+.pp-section-titles { flex: 1; min-width: 0; }
+.pp-section-title { display: block; font-size: 1.15rem; font-weight: 700; color: var(--strong); line-height: 1.3; }
+.pp-section-chevron { color: var(--t); display: grid; place-items: center; transition: transform .18s ease; flex: none; }
+.pp-collapsible.is-open .pp-section-chevron { transform: rotate(180deg); }
+.pp-section-marks { padding: 8px 16px 0; font-size: .8rem; color: var(--muted); }
+.pp-section-body { padding: 14px 16px 18px; }
+@media (prefers-reduced-motion: reduce) { .pp-section-chevron { transition: none; } }
+@media print {
+  .pp-expand-bar, .pp-section-chevron { display: none !important; }
+  .pp-section-body[hidden] { display: block !important; }
+  .pp-collapsible { border: 0; }
+}
+.pp-collapsible { scroll-margin-top: 140px; }
+@media (max-width: 700px) { .pp-collapsible { scroll-margin-top: 210px; } }
