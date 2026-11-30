@@ -282,4 +282,20 @@ export const INTL = {
     null,
     'Онлайн-редакция',
   ),
+  cdsFriedman: intl(
+    'cds-friedman-2004',
+    'Development of a clinical dehydration scale for use in children between 1 and 36 months of age',
+    'Friedman JN et al., J Pediatr 2004 (шкала в изложении Children’s Mercy Kansas City)',
+    'https://www.childrensmercy.org/health-care-providers/evidence-based-practice/cpgs-cpms-and-eras-pathways/acute-gastroenteritis-care-process-model/acute-gastroenteritis-clinical-dehydration-assessment/',
+    2004,
+    'Шкала CDS, 4 признака, 0–8 баллов',
+  ),
+  pasMdcalc: intl(
+    'pas-mdcalc',
+    'Pediatric Appendicitis Score (PAS)',
+    'MDCalc (автор шкалы — M. Samuel, 2002)',
+    'https://www.mdcalc.com/calc/3926/pediatric-appendicitis-score-pas',
+    null,
+    'Онлайн-калькулятор',
+  ),
 };

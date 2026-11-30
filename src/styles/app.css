@@ -8263,3 +8263,107 @@ h2[id^=manual-] {
   .pp-graphics-view .pp-thumb-preview { height: 150px; }
   .pp-graphics-view .pp-thumb-inner { transform: scale(.2); width: 500%; }
 }
+
+/* Clinical tools (0.9.0) */
+.offline-chip { padding: 3px 8px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); font-size: .62rem; font-weight: 700; letter-spacing: .08em; border: 1px solid var(--amber); }
+
+.pp-settings { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pp-setting { padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--muted); }
+.pp-setting-smp { color: var(--tone-action); border-color: var(--tone-action-line); background: var(--tone-action-bg); }
+.pp-setting-ed { color: var(--tone-kz); border-color: var(--tone-kz-line); background: var(--tone-kz-bg); }
+.pp-setting-ward { color: var(--tone-treat); border-color: var(--tone-treat-line); background: var(--tone-treat-bg); }
+.pp-setting-icu { color: var(--critical); border-color: var(--critical-line); background: var(--critical-bg); }
+
+.pp-weight-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--tone-dose-line); border-left: 4px solid var(--tone-dose); border-radius: 10px; background: var(--tone-dose-bg); position: sticky; top: 8px; z-index: 5; }
+.pp-weight-bar label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--tone-dose); }
+.pp-weight-bar input { width: 86px; padding: 7px 10px; border: 1px solid var(--tone-dose-line); border-radius: 8px; background: var(--panel); color: var(--strong); font: inherit; font-size: 1.05rem; font-weight: 700; }
+.pp-weight-bar input:focus { outline: 2px solid var(--tone-dose); outline-offset: 1px; }
+.pp-weight-bar p { flex: 1 1 320px; margin: 0; font-size: .84rem; line-height: 1.4; color: var(--text); }
+.pp-weight-bar.has-weight { box-shadow: 0 4px 14px #6b4bb022; }
+.pp-warn-text { color: var(--critical); font-weight: 600; }
+.pp-weight-dose { display: flex; flex-direction: column; gap: 2px; color: var(--tone-dose); font-weight: 700; }
+.pp-weight-dose em { font-style: normal; font-weight: 500; color: var(--muted); margin-right: 4px; font-size: .78rem; }
+.pp-cap { color: var(--amber); font-weight: 500; }
+.pp-table td.pp-dose-kg { min-width: 130px; background: var(--tone-dose-bg); }
+
+.pp-drug-wrap { position: relative; display: inline; }
+.pp-drug { padding: 0 2px; border: 0; border-bottom: 1.5px dotted var(--tone-dose); background: none; color: var(--tone-dose); font: inherit; font-weight: 600; cursor: pointer; }
+.pp-drug:hover, .pp-drug[aria-expanded=true] { background: var(--tone-dose-bg); border-radius: 3px; }
+.pp-drug-pop { position: absolute; left: 0; top: calc(100% + 6px); z-index: 30; display: flex; flex-direction: column; gap: 8px; width: min(380px, 80vw); padding: 12px 34px 12px 14px; border: 1px solid var(--tone-dose-line); border-radius: 10px; background: var(--panel); box-shadow: 0 10px 30px #0000002e; font-size: .86rem; line-height: 1.4; color: var(--text); }
+.pp-drug-close { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; padding: 4px; }
+.pp-drug-row { display: flex; flex-direction: column; gap: 2px; }
+.pp-drug-row + .pp-drug-row { border-top: 1px dashed var(--line); padding-top: 8px; }
+.pp-drug-dose { color: var(--strong); font-weight: 600; }
+.pp-drug-kg { color: var(--tone-dose); }
+.pp-drug-kg .pp-weight-dose { display: inline-flex; }
+
+.pp-quick { margin: 0 0 18px; padding: 16px 18px; border: 2px solid var(--tone-action); border-radius: 12px; background: var(--tone-action-bg); }
+.pp-quick-head { display: flex; align-items: center; gap: 8px; color: var(--tone-action); }
+.pp-quick-head h2 { margin: 0; font-size: 1.15rem; color: var(--strong); }
+.pp-quick ol { margin: 10px 0 8px; padding-left: 22px; }
+.pp-quick li { margin: 6px 0; line-height: 1.45; color: var(--strong); }
+.pp-quick li::marker { color: var(--tone-action); font-weight: 700; }
+
+.pp-checklist { margin: 12px 0; padding: 12px 16px; border: 1px solid var(--tone-action-line); border-radius: 10px; background: var(--panel); }
+.pp-checklist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pp-checklist-head h3 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 1rem; color: var(--tone-action); }
+.pp-stopwatch { flex: 1; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pp-checklist ul { list-style: none; margin: 10px 0 6px; padding: 0; }
+.pp-checklist li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pp-checklist li label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; line-height: 1.4; }
+.pp-checklist li input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--tone-treat); flex: none; }
+.pp-checklist li.is-done label { color: var(--muted); text-decoration: line-through; }
+.pp-timer { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--tone-action); font-weight: 600; }
+.pp-timer-due { color: var(--critical); animation: pp-blink 1s steps(2) infinite; }
+@keyframes pp-blink { 50% { opacity: .35; } }
+.button.small { padding: 5px 10px; font-size: .8rem; }
+
+.pp-calc { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--tone-diag-line); border-radius: 10px; background: var(--panel); }
+.pp-calc h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 1rem; color: var(--tone-diag); }
+.pp-calc fieldset { margin: 0 0 10px; padding: 0; border: 0; }
+.pp-calc legend { margin-bottom: 4px; font-weight: 700; color: var(--strong); font-size: .9rem; }
+.pp-calc fieldset label, .pp-calc .pp-check { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 3px 0; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: .88rem; line-height: 1.35; }
+.pp-calc label.checked { border-color: var(--tone-diag); background: var(--tone-diag-bg); }
+.pp-calc label span { flex: 1; }
+.pp-calc label em { font-style: normal; font-weight: 700; color: var(--tone-diag); }
+.pp-calc input { accent-color: var(--tone-diag); }
+.pp-calc-result { margin: 10px 0 6px; padding: 10px 12px; border-radius: 8px; background: var(--tone-diag-bg); color: var(--strong); }
+
+.pp-subhead { margin: 4px 0 10px; font-size: 1rem; color: var(--strong); }
+.pp-handout { margin: 0 0 18px; }
+.pp-handout-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pp-lang { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.pp-lang button { padding: 6px 12px; border: 0; background: var(--panel); color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; }
+.pp-lang button.active { background: var(--blue-soft); color: var(--blue); }
+.pp-handout-pending { padding: 12px 14px; border-radius: 10px; background: var(--amber-bg); color: var(--text); }
+.pp-handout-sheet { padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); line-height: 1.5; }
+.pp-handout-brand { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.pp-handout-sheet h3 { margin: 6px 0 8px; font-size: 1.2rem; color: var(--strong); }
+.pp-handout-sheet h4 { margin: 14px 0 6px; color: var(--strong); }
+.pp-handout-alarm { color: var(--critical) !important; }
+.pp-handout-alarm-list li { font-weight: 600; }
+.pp-handout-foot { margin-top: 14px; font-size: .78rem; color: var(--muted); }
+
+.pp-case { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--tone-route-line); border-left: 4px solid var(--tone-route); border-radius: 10px; background: var(--tone-route-bg); }
+.pp-case h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 1rem; color: var(--tone-route); }
+.pp-case p { margin: 6px 0; line-height: 1.5; }
+.pp-case-answer { padding: 10px 12px; border-radius: 8px; background: var(--panel); color: var(--strong); }
+.pp-notes { margin: 0 0 16px; }
+.pp-notes h3, .pp-changelog h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 1rem; color: var(--strong); }
+.pp-notes textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
+.pp-changelog ul { margin: 0; padding-left: 0; list-style: none; }
+.pp-changelog li { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: .88rem; }
+.pp-changelog-date { flex: none; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 760px) {
+  .pp-weight-bar { top: 70px; }
+  .pp-table td.pp-dose-kg::before { content: "На вес: "; color: var(--muted); font-weight: 400; }
+  .pp-table td.pp-dose-kg { background: none; }
+}
+@media print {
+  .pp-weight-bar, .pp-checklist, .pp-calc, .pp-notes, .pp-handout-tools { display: none; }
+  html.print-handout body * { visibility: hidden !important; }
+  html.print-handout .pp-handout-sheet, html.print-handout .pp-handout-sheet * { visibility: visible !important; }
+  html.print-handout .pp-handout-sheet { position: absolute; left: 0; top: 0; width: 100%; border: 0; font-size: 13pt; }
+}
+.pp-quick ol, .pp-handout-sheet ul, .pp-case ul { list-style: decimal; } .pp-handout-sheet ul { list-style: disc; padding-left: 22px; }

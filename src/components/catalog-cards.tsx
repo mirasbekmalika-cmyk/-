@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { SETTING_LABELS } from './protocol-tools';
 import { Link } from 'react-router-dom';
 import { Icon } from './Icon';
 import { S1, SI, ScComponent, am, to } from './common';
@@ -41,7 +42,7 @@ function XIComponent({
     favorites,
     toggleFavorite
   } = useApp();
-  return <div className="protocol-row">{index !== undefined && <span className="row-index">{String(index + 1).padStart(2, "0")}</span>}<Link to={`/protocol/${p.id}`} className="protocol-row-link"><span><strong>{p.title}</strong><small>{p.english} <span>·</span> {ro(p.age)}</small></span><ScComponent>{Yl[p.status]}</ScComponent><Icon name="chevron" size={18} /></Link><button className={`icon-button favorite ${favorites.includes(p.id) ? "is-favorite" : ""}`} aria-label={`${favorites.includes(p.id) ? "Удалить из избранного" : "В избранное"}: ${p.title}`} aria-pressed={favorites.includes(p.id)} onClick={() => toggleFavorite(p.id)}><Icon name="bookmark" size={18} /></button></div>;
+  return <div className="protocol-row">{index !== undefined && <span className="row-index">{String(index + 1).padStart(2, "0")}</span>}<Link to={`/protocol/${p.id}`} className="protocol-row-link"><span><strong>{p.title}</strong><small>{p.english} <span>·</span> {ro(p.age)}{p.protocol?.settings && <> <span>·</span> {p.protocol.settings.map(x => SETTING_LABELS[x]).join(", ")}</>}</small></span><ScComponent>{Yl[p.status]}</ScComponent><Icon name="chevron" size={18} /></Link><button className={`icon-button favorite ${favorites.includes(p.id) ? "is-favorite" : ""}`} aria-label={`${favorites.includes(p.id) ? "Удалить из избранного" : "В избранное"}: ${p.title}`} aria-pressed={favorites.includes(p.id)} onClick={() => toggleFavorite(p.id)}><Icon name="bookmark" size={18} /></button></div>;
 }
 
 function K2Component({

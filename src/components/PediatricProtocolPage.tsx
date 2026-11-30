@@ -12,6 +12,7 @@ import { useApp } from '../state/app-state';
 // @ts-ignore
 import { Modal } from './Modal';
 import type { Block, DoseRow, KzCoverage, PediatricProtocol, SourceRef } from '../protocols/types';
+import { Calculator, Changelog, Checklist, ClinicalCase, DoseForWeight, DrugText, Notes, ParentHandout, QuickCard, SettingChips, WeightBar } from './protocol-tools';
 
 const SYSTEM_TITLES: Record<string, string> = {
   cardiovascular: 'Сердце и сосуды',
@@ -45,6 +46,7 @@ const TABS: [string, string, Tone][] = [
   ['treatment', 'Лечение', 'treat'],
   ['differences', 'РК и межд.', 'diff'],
   ['routing', 'Маршрутизация', 'route'],
+  ['tools', 'Инструменты', 'dose'],
   ['references', 'Источники', 'refs'],
 ];
 
@@ -74,11 +76,18 @@ function SourceMarks({ ids, refs }: { ids: string[]; refs: SourceRef[] }) {
   );
 }
 
+const DoseCtx = React.createContext<{ doses: DoseRow[]; kg: number | null } | null>(null);
+
+function Item({ text }: { text: string }) {
+  const ctx = React.useContext(DoseCtx);
+  return ctx ? <DrugText text={text} doses={ctx.doses} kg={ctx.kg} /> : <>{text}</>;
+}
+
 function BlockCard({ block, refs, tone }: { block: Block; refs: SourceRef[]; tone?: Tone }) {
   return (
     <div className={`pp-block ${block.critical ? 'pp-block-critical' : tone ? `pp-tone-${tone}` : ''}`}>
       <h3>{block.critical && <Icon name="alert" size={17} />}{block.title}<SourceMarks ids={block.sourceIds} refs={refs} /></h3>
-      <ul>{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>
+      <ul>{block.items.map((item, i) => <li key={i}><Item text={item} /></li>)}</ul>
     </div>
   );
 }
@@ -106,20 +115,21 @@ function GraphicLink({ label, title, onOpen, icon }: { label: string; title: str
   );
 }
 
-function DoseTable({ p }: { p: PediatricProtocol }) {
+function DoseTable({ p, kg }: { p: PediatricProtocol; kg: number | null }) {
   const refs = p.references;
   return (
     <>
       <p className="pp-dose-warning"><Icon name="alert" size={16} /> Дозы перенесены из источников без пересчёта и не проверены рецензентом. Сверьте с действующим протоколом МЗ РК, инструкцией препарата в РК и формуляром стационара. Метка «Основа» показывает, откуда взята доза.</p>
       <div className="clinical-table-card"><div className="table-scroll">
         <table className="pp-table">
-          <thead><tr><th>Препарат</th><th>Показание</th><th>Доза</th><th>Путь</th><th>Основа</th><th>Источник</th></tr></thead>
+          <thead><tr><th>Препарат</th><th>Показание</th><th>Доза</th><th>{kg ? `На ${String(kg).replace('.', ',')} кг` : 'По весу'}</th><th>Путь</th><th>Основа</th><th>Источник</th></tr></thead>
           <tbody>
             {p.doses.map((d, i) => (
               <tr key={i}>
                 <td><strong>{d.drug}</strong>{d.note && <small className="pp-note">{d.note}</small>}</td>
                 <td>{d.indication}</td>
                 <td className="pp-dose">{d.dose}</td>
+                <td className="pp-dose-kg"><DoseForWeight row={d} kg={kg} /></td>
                 <td>{d.route}</td>
                 <td><span className={`pp-basis ${BASIS[d.basis].className}`}>{BASIS[d.basis].label}</span></td>
                 <td><SourceMarks ids={d.sourceIds} refs={refs} /></td>
@@ -152,7 +162,8 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
   const [view, setView] = React.useState<'text' | 'graphics'>('text');
   const [active, setActive] = React.useState<string>('kz');
   const [open, setOpen] = React.useState<GraphicKind | null>(null);
-  React.useEffect(() => { addRecent(p.id); setActive('kz'); setView('text'); setOpen(null); }, [p.id]);
+  const [kg, setKg] = React.useState<number | null>(null);
+  React.useEffect(() => { addRecent(p.id); setActive('kz'); setView('text'); setOpen(null); setKg(null); }, [p.id]);
 
   const go = (id: string) => {
     setActive(id);
@@ -170,7 +181,7 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
   // UpToDate-style numbered graphics: shown in full only in the graphics view or a pop-up.
   const graphics: { kind: GraphicKind; label: string; title: string; icon: string; tone: Tone; render: () => React.ReactNode }[] = [
     { kind: 'algorithm', label: 'Алгоритм 1', title: `Алгоритм действий: ${p.title.toLocaleLowerCase('ru')}`, icon: 'grid', tone: 'action', render: () => <IuComponent p={flowTopic} /> },
-    { kind: 'doses', label: 'Таблица 1', title: 'Препараты и дозы с источниками', icon: 'pill', tone: 'dose', render: () => <DoseTable p={p} /> },
+    { kind: 'doses', label: 'Таблица 1', title: 'Препараты и дозы с источниками', icon: 'pill', tone: 'dose', render: () => <DoseTable p={p} kg={kg} /> },
     ...(p.differences.length ? [{ kind: 'differences' as GraphicKind, label: 'Таблица 2', title: 'Протокол МЗ РК и международные рекомендации: сводка расхождений', icon: 'list', tone: 'diff' as Tone, render: () => <DifferencesTable p={p} /> }] : []),
   ];
   const g = (kind: GraphicKind) => graphics.find(x => x.kind === kind)!;
@@ -185,6 +196,7 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
         <span>Версия {p.version}</span>
         <span><Icon name="calendar" size={14} /> Обновлено {p.updatedAt}</span>
         <span className="pp-icd">МКБ-10: {p.icd10.join(', ')}</span>
+        <SettingChips settings={p.settings} />
       </div>
       <PageHeader eyebrow="ПЕДИАТРИЯ" title={p.title} description={p.english}>{null}</PageHeader>
       <div className="protocol-actions">
@@ -200,6 +212,8 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
         <button role="tab" aria-selected={view === 'text'} className={view === 'text' ? 'active' : ''} onClick={() => setView('text')}>Текст</button>
         <button role="tab" aria-selected={view === 'graphics'} className={view === 'graphics' ? 'active' : ''} onClick={() => setView('graphics')}>Графика ({graphics.length})</button>
       </div>
+
+      <WeightBar kg={kg} setKg={setKg} />
 
       {view === 'graphics' ? (
         <div className="pp-graphics-view">
@@ -222,7 +236,8 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
           })}
         </div>
       ) : (
-        <>
+        <DoseCtx.Provider value={{ doses: p.doses, kg }}>
+          <QuickCard p={p} onFull={() => go('kz')} />
           <div className="protocol-scope"><Icon name="users" size={18} /><div><strong>Область применения</strong><p>{p.scope}</p></div></div>
           <div className="protocol-summary">{p.summary}</div>
 
@@ -249,6 +264,7 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             <SectionHead tone="critical" icon="alert" label="Сразу" title="Ключевое" />
             <BlockCard block={{ ...p.redFlags, critical: true }} refs={refs} />
             <BlockCard block={p.firstActions} refs={refs} tone="action" />
+            {p.checklist && <Checklist items={p.checklist.items} />}
             {link('algorithm')}
           </section>
 
@@ -256,6 +272,7 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             <SectionHead tone="diag" icon="stethoscope" label="Оценка" title="Оценка и диагностика" />
             {p.assessment.map((b, i) => <BlockCard key={i} block={b} refs={refs} tone="diag" />)}
             <BlockCard block={p.investigations} refs={refs} tone="diag" />
+            {p.calculator && <Calculator kind={p.calculator} />}
           </section>
 
           <section id="treatment" className="protocol-section pp-section">
@@ -292,6 +309,17 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             {p.pitfalls.length > 0 && <div className="pp-block pp-tone-pitfall"><h3><Icon name="x" size={16} /> Частые ошибки</h3><ul>{p.pitfalls.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
           </section>
 
+          <section id="tools" className="protocol-section pp-section">
+            <SectionHead tone="dose" icon="calculator" label="На смене" title="Инструменты" />
+            {p.parentInfo && (<>
+              <h3 className="pp-subhead">Памятка для родителей</h3>
+              <ParentHandout info={p.parentInfo} protocolTitle={p.title} />
+            </>)}
+            {p.clinicalCase && <ClinicalCase c={p.clinicalCase} />}
+            <Notes id={p.id} />
+            <Changelog items={p.changelog} />
+          </section>
+
           <section id="references" className="protocol-section pp-section">
             <SectionHead tone="refs" icon="book" label="Доказательная база" title="Источники и рецензирование" />
             <ol className="pp-refs">
@@ -318,7 +346,7 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             <Link to={`/system/${p.systemId}?age=pediatric`} className="button"><Icon name="back" size={16} /> К разделу</Link>
             <button className="text-link" onClick={() => setView('graphics')}>Вся графика статьи <Icon name="image" size={16} /></button>
           </div>
-        </>
+        </DoseCtx.Provider>
       )}
 
       {openGraphic && (
