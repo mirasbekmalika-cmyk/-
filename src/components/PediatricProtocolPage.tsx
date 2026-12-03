@@ -11,7 +11,7 @@ import { IuComponent } from '../features/editor-forms';
 import { useApp } from '../state/app-state';
 // @ts-ignore
 import { Modal } from './Modal';
-import type { Block, DoseRow, KzCoverage, PediatricProtocol, SourceRef } from '../protocols/types';
+import type { Block, DoseRow, Figure, KzCoverage, PediatricProtocol, SourceRef } from '../protocols/types';
 import { Calculator, Changelog, Checklist, ClinicalCase, DoseForWeight, DrugText, Notes, ParentHandout, QuickCard, SettingChips, WeightBar } from './protocol-tools';
 
 const SYSTEM_TITLES: Record<string, string> = {
@@ -50,11 +50,11 @@ const TABS: [string, string, Tone][] = [
   ['references', 'Источники', 'refs'],
 ];
 
-type GraphicKind = 'algorithm' | 'doses' | 'differences';
+type GraphicKind = string;
 
 const GRAPHIC_GROUPS: [string, GraphicKind[]][] = [
   ['Алгоритмы', ['algorithm']],
-  ['Таблицы', ['doses', 'differences']],
+  ['Таблицы', ['doses', 'differences', 'figures']],
 ];
 
 function SourceMarks({ ids, refs }: { ids: string[]; refs: SourceRef[] }) {
@@ -165,6 +165,21 @@ function DoseTable({ p, kg }: { p: PediatricProtocol; kg: number | null }) {
   );
 }
 
+function FigureTable({ f, refs }: { f: Figure; refs: SourceRef[] }) {
+  return (
+    <div className="clinical-table-card"><div className="table-scroll">
+      <table className="pp-table">
+        <thead><tr>{f.columns.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
+        <tbody>
+          {f.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{j === 0 ? <strong>{c}</strong> : c}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    {(f.caption || f.sourceIds.length > 0) && <p className="muted small">{f.caption} <SourceMarks ids={f.sourceIds} refs={refs} /></p>}
+    </div>
+  );
+}
+
 function DifferencesTable({ p }: { p: PediatricProtocol }) {
   return (
     <div className="clinical-table-card"><div className="table-scroll">
@@ -225,7 +240,9 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
     { kind: 'algorithm', label: 'Алгоритм 1', title: `Алгоритм действий: ${p.title.toLocaleLowerCase('ru')}`, icon: 'grid', tone: 'action', render: () => <IuComponent p={flowTopic} /> },
     { kind: 'doses', label: 'Таблица 1', title: 'Препараты и дозы с источниками', icon: 'pill', tone: 'dose', render: () => <DoseTable p={p} kg={kg} /> },
     ...(p.differences.length ? [{ kind: 'differences' as GraphicKind, label: 'Таблица 2', title: 'Протокол МЗ РК и международные рекомендации: сводка расхождений', icon: 'list', tone: 'diff' as Tone, render: () => <DifferencesTable p={p} /> }] : []),
+    ...(p.figures ?? []).map((f, i) => ({ kind: `fig-${f.id}`, label: `Таблица ${i + (p.differences.length ? 3 : 2)}`, title: f.title, icon: 'list', tone: (f.section === 'treatment' ? 'treat' : f.section === 'critical' ? 'action' : 'diag') as Tone, render: () => <FigureTable f={f} refs={p.references} /> })),
   ];
+  const figLinks = (section: Figure['section']) => (p.figures ?? []).filter(f => f.section === section).map(f => <React.Fragment key={f.id}>{link(`fig-${f.id}`)}</React.Fragment>);
   const g = (kind: GraphicKind) => graphics.find(x => x.kind === kind)!;
   const openGraphic = graphics.find(x => x.kind === open);
   const link = (kind: GraphicKind) => { const x = g(kind); return x ? <GraphicLink label={x.label} title={x.title} icon={x.icon} onOpen={() => setOpen(kind)} /> : null; };
@@ -260,7 +277,7 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
       {view === 'graphics' ? (
         <div className="pp-graphics-view">
           {GRAPHIC_GROUPS.map(([group, kinds]) => {
-            const items = graphics.filter(x => kinds.includes(x.kind));
+            const items = graphics.filter(x => kinds.includes(x.kind) || (kinds.includes('figures') && x.kind.startsWith('fig-')));
             if (!items.length) return null;
             return (
               <section key={group} className="pp-gallery-group">
@@ -313,17 +330,20 @@ export function PediatricProtocolPage({ protocol: p }: { protocol: PediatricProt
             <BlockCard block={p.firstActions} refs={refs} tone="action" />
             {p.checklist && <Checklist items={p.checklist.items} />}
             {link('algorithm')}
+            {figLinks('critical')}
           </Section>
 
           <Section id="diagnostics" tone="diag" icon="stethoscope" label="Оценка" title="Оценка и диагностика">
             {p.assessment.map((b, i) => <BlockCard key={i} block={b} refs={refs} tone="diag" />)}
             <BlockCard block={p.investigations} refs={refs} tone="diag" />
             {p.calculator && <Calculator kind={p.calculator} />}
+            {figLinks('diagnostics')}
           </Section>
 
           <Section id="treatment" tone="treat" icon="syringe" label="Действия" title="Лечение">
             {p.treatment.map((b, i) => <BlockCard key={i} block={b} refs={refs} tone="treat" />)}
             {link('doses')}
+            {figLinks('treatment')}
           </Section>
 
           <Section id="differences" tone="diff" icon="scale" label="Сравнение" title="Протокол РК и международные рекомендации">
