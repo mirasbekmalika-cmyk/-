@@ -83,6 +83,15 @@ for another reason. New files should be written in proper TypeScript.
   acute heart failure in children (2019), neonatal resuscitation (2023).
 - Both are "На рецензировании" with no reviewer assigned.
 
+## Препараты page (Dec 2026)
+
+- `/medications` replaces the "coming soon" placeholder. It lists every dose already published on a
+  protocol page, grouped by drug, with weight calculation, a link to the page and the source.
+- Cardiovascular and GI rows are read from `src/protocols` automatically.
+- Respiratory pages keep doses in free-text tables, so their rows are copied word for word into
+  `src/data/medications.ts` (`RESP`). Update that list when a respiratory dose table changes.
+- Quick search (⌘K) also finds drugs by name.
+
 ### Adding a protocol
 
 1. Copy a file from `src/protocols/cardiovascular/` and fill every field.
