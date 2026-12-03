@@ -75,6 +75,14 @@ for another reason. New files should be written in proper TypeScript.
     upper GI bleeding, ingested foreign bodies (button batteries, magnets).
 - All 10 are "На рецензировании" with no reviewer assigned. Nothing is verified.
 
+## Pediatric cardiovascular additions (Dec 2026)
+
+- Two more drafts: shock in children (`ped-shock`) and paediatric cardiac arrest / CPR (`ped-cardiac-arrest`).
+- No current KZ protocol covers pediatric septic shock or pediatric CPR outside the delivery room, so both
+  pages show it. KZ protocols are used where they exist: anaphylactic shock (2019), massive transfusion (2024),
+  acute heart failure in children (2019), neonatal resuscitation (2023).
+- Both are "На рецензировании" with no reviewer assigned.
+
 ### Adding a protocol
 
 1. Copy a file from `src/protocols/cardiovascular/` and fill every field.
