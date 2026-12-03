@@ -388,6 +388,16 @@ export const UTD = {
     accessedAt: '03.12.2026',
     kind: 'intl',
   } as SourceRef,
+  utdHtnManagement: {
+    id: 'utd-htn-management',
+    title: 'Initial management of hypertensive emergencies and urgencies in children',
+    publisher: 'UpToDate, Wolters Kluwer (Flynn JT)',
+    url: 'https://www.uptodate.com/contents/initial-management-of-hypertensive-emergencies-and-urgencies-in-children',
+    year: 2026,
+    version: 'Обновлено 01.04.2026; обзор литературы — по ноябрь 2026; доступ по подписке',
+    accessedAt: '03.12.2026',
+    kind: 'intl',
+  } as SourceRef,
   utdHfManagement: {
     id: 'utd-hf-management',
     title: 'Heart failure in children: Management',
