@@ -92,6 +92,12 @@ for another reason. New files should be written in proper TypeScript.
   `src/data/medications.ts` (`RESP`). Update that list when a respiratory dose table changes.
 - Quick search (⌘K) also finds drugs by name.
 
+## UpToDate references (Dec 2026)
+
+- 20 UpToDate topic reviews are listed under `UTD` in `src/protocols/sources.ts` and cited on all 12 pediatric
+  cardiovascular/GI pages. Content from them is paraphrased; nothing is copied. Links need a subscription.
+- Where UpToDate disagrees with the KZ protocol or another source, the page shows it under «Расхождения».
+
 ### Adding a protocol
 
 1. Copy a file from `src/protocols/cardiovascular/` and fill every field.
