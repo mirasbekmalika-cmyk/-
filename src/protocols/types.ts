@@ -109,6 +109,17 @@ export interface FlowNode {
   critical?: boolean;
 }
 
+/** Topic-specific reference table shown in the graphics view and linked from its section. */
+export interface Figure {
+  id: string;
+  title: string;
+  section: 'critical' | 'diagnostics' | 'treatment';
+  columns: string[];
+  rows: string[][];
+  sourceIds: string[];
+  caption?: string;
+}
+
 export interface PediatricProtocol {
   id: string;
   systemId: SystemId;
@@ -140,6 +151,8 @@ export interface PediatricProtocol {
   settings: CareSetting[];
   /** acute checklist with optional repeat timers */
   checklist?: { items: ChecklistItem[]; sourceIds: string[] };
+  /** topic-specific tables (shown as numbered graphics) */
+  figures?: Figure[];
   /** built-in calculator */
   calculator?: 'cds' | 'pas';
   /** printable handout for parents */

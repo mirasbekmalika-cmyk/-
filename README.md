@@ -75,6 +75,23 @@ for another reason. New files should be written in proper TypeScript.
     upper GI bleeding, ingested foreign bodies (button batteries, magnets).
 - All 10 are "На рецензировании" with no reviewer assigned. Nothing is verified.
 
+## Pediatric cardiovascular additions (Dec 2026)
+
+- Two more drafts: shock in children (`ped-shock`) and paediatric cardiac arrest / CPR (`ped-cardiac-arrest`).
+- No current KZ protocol covers pediatric septic shock or pediatric CPR outside the delivery room, so both
+  pages show it. KZ protocols are used where they exist: anaphylactic shock (2019), massive transfusion (2024),
+  acute heart failure in children (2019), neonatal resuscitation (2023).
+- Both are "На рецензировании" with no reviewer assigned.
+
+## Препараты page (Dec 2026)
+
+- `/medications` replaces the "coming soon" placeholder. It lists every dose already published on a
+  protocol page, grouped by drug, with weight calculation, a link to the page and the source.
+- Cardiovascular and GI rows are read from `src/protocols` automatically.
+- Respiratory pages keep doses in free-text tables, so their rows are copied word for word into
+  `src/data/medications.ts` (`RESP`). Update that list when a respiratory dose table changes.
+- Quick search (⌘K) also finds drugs by name.
+
 ### Adding a protocol
 
 1. Copy a file from `src/protocols/cardiovascular/` and fill every field.

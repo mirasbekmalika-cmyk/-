@@ -1,4 +1,6 @@
 import type { PediatricProtocol } from './types';
+import { cardiacArrest } from './cardiovascular/cardiac-arrest';
+import { shock } from './cardiovascular/shock';
 import { svt } from './cardiovascular/svt';
 import { bradycardia } from './cardiovascular/bradycardia';
 import { acuteHeartFailure } from './cardiovascular/acute-heart-failure';
@@ -11,6 +13,8 @@ import { giBleeding } from './gastrointestinal/gi-bleeding';
 import { foreignBody } from './gastrointestinal/foreign-body';
 
 export const PEDIATRIC_PROTOCOLS: PediatricProtocol[] = [
+  cardiacArrest,
+  shock,
   svt,
   bradycardia,
   acuteHeartFailure,
