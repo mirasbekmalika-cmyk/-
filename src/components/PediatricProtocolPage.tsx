@@ -150,10 +150,10 @@ function DoseTable({ p, kg }: { p: PediatricProtocol; kg: number | null }) {
             {p.doses.map((d, i) => (
               <tr key={i}>
                 <td><strong>{d.drug}</strong>{d.note && <small className="pp-note">{d.note}</small>}</td>
-                <td>{d.indication}</td>
+                <td data-label="Показание">{d.indication}</td>
                 <td className="pp-dose">{d.dose}</td>
                 <td className="pp-dose-kg"><DoseForWeight row={d} kg={kg} /></td>
-                <td>{d.route}</td>
+                <td data-label="Путь">{d.route}</td>
                 <td><span className={`pp-basis ${BASIS[d.basis].className}`}>{BASIS[d.basis].label}</span></td>
                 <td><SourceMarks ids={d.sourceIds} refs={refs} /></td>
               </tr>
@@ -171,7 +171,7 @@ function FigureTable({ f, refs }: { f: Figure; refs: SourceRef[] }) {
       <table className="pp-table">
         <thead><tr>{f.columns.map((c, i) => <th key={i}>{c}</th>)}</tr></thead>
         <tbody>
-          {f.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{j === 0 ? <strong>{c}</strong> : c}</td>)}</tr>)}
+          {f.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} data-label={j > 0 && f.columns[j] ? f.columns[j] : undefined}>{j === 0 ? <strong>{c}</strong> : c}</td>)}</tr>)}
         </tbody>
       </table>
     </div>
@@ -187,7 +187,7 @@ function DifferencesTable({ p }: { p: PediatricProtocol }) {
         <thead><tr><th>Вопрос</th><th>МЗ РК</th><th>Международные</th><th>Как поступать</th></tr></thead>
         <tbody>
           {p.differences.map((d, i) => (
-            <tr key={i}><td><strong>{d.topic}</strong></td><td>{d.kz}</td><td>{d.international}</td><td className="pp-dose">{d.practice}</td></tr>
+            <tr key={i}><td><strong>{d.topic}</strong></td><td data-label="МЗ РК">{d.kz}</td><td data-label="Международные">{d.international}</td><td className="pp-dose" data-label="Как поступать">{d.practice}</td></tr>
           ))}
         </tbody>
       </table>
